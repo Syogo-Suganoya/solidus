@@ -59,6 +59,15 @@ RSpec.describe Solidus::InstallGenerator do
       expect(generator.instance_variable_get(:@load_sample_data)).to eq(false)
     end
 
+    it "ignores solidus_bolt, which has no template to install" do
+      generator = described_class.new([], ["--auto-accept", "--frontend=none", "--authentication=none"])
+      allow(generator).to receive(:has_gem?) { |name| name == "solidus_bolt" }
+
+      generator.prepare_options
+
+      expect(generator.instance_variable_get(:@selected_payment_method)).to eq("paypal")
+    end
+
     context "when asked interactively" do
       it 'presents different options for the "starter"' do
         questions = []

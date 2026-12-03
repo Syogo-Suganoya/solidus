@@ -77,7 +77,6 @@ module Solidus
         selected:
           ("paypal" if has_gem?("solidus_paypal_commerce_platform")) ||
           ("stripe" if has_gem?("solidus_stripe")) ||
-          ("bolt" if has_gem?("solidus_bolt")) ||
           ENV["PAYMENT_METHOD"] || options[:payment_method],
         available_options: PAYMENT_METHODS
       )
