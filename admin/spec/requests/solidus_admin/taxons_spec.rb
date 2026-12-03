@@ -39,5 +39,17 @@ RSpec.describe "SolidusAdmin::TaxonsController", type: :request do
         {"id" => taxon_b2.id, "pretty_name" => "Tree B -> Parent B -> Child B2"}
       ]
     end
+
+    it "does not write the session cookie back" do
+      get "/admin/products"
+      expect(response.headers["Set-Cookie"].to_s).to include(session_cookie_name)
+
+      subject
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers["Set-Cookie"].to_s).not_to include(session_cookie_name)
+    end
+
+    def session_cookie_name = Rails.application.config.session_options.fetch(:key)
   end
 end
