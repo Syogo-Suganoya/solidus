@@ -541,6 +541,10 @@ en:
               cannot_remove_items_shipment_state: Cannot remove items from a %{state} shipment
             state:
               cannot_destroy: Cannot destroy a %{state} shipment
+        spree/shipping_method:
+          attributes:
+            base:
+              shipping_category_required: You need to select at least one shipping category
         spree/store:
           attributes:
             base:

@@ -2,6 +2,9 @@ en:
   solidus_admin:
     store_credits:
       title: "Store Credits"
+      errors:
+        category_required: "Store credit category must be provided"
+        reason_required: "Store credit reason must be provided"
       destroy:
         success: "Store credit was successfully removed."
       create:
