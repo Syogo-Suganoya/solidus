@@ -43,5 +43,6 @@ module SolidusAdmin
 
     delegate :stimulus_id, to: :class
     delegate :search_filter_params, to: :helpers
+    delegate :can?, to: :helpers
   end
 end

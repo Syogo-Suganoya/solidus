@@ -101,4 +101,33 @@ describe "Tax categories", type: :feature do
       expect(checkbox("Default")).not_to be_checked
     end
   end
+
+  context "with limited permissions" do
+    before do
+      create(:tax_category, name: "Clothing")
+      sign_in create(:limited_admin_user, permissions:)
+      visit "/admin/tax_categories"
+      expect(page).to have_content("Clothing")
+    end
+
+    context "when the user can only view tax categories" do
+      let(:permissions) { [Spree::PermissionSets::ConfigurationDisplay] }
+
+      it "hides the actions to add and delete them" do
+        expect(page).not_to have_link("Add new")
+        expect(page).not_to have_button("Delete", visible: :all)
+        expect(page).not_to have_field("Select row", visible: :all)
+      end
+    end
+
+    context "when the user can manage tax categories" do
+      let(:permissions) { [Spree::PermissionSets::ConfigurationManagement] }
+
+      it "shows the actions to add and delete them" do
+        expect(page).to have_link("Add new")
+        expect(page).to have_button("Delete", visible: :all)
+        expect(page).to have_field("Select row", visible: :all)
+      end
+    end
+  end
 end

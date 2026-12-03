@@ -14,6 +14,8 @@ class SolidusAdmin::TaxCategories::Index::Component < SolidusAdmin::Taxes::Compo
   end
 
   def page_actions
+    return unless can?(:create, model_class)
+
     render component("ui/button").new(
       tag: :a,
       text: t(".add"),
@@ -35,6 +37,8 @@ class SolidusAdmin::TaxCategories::Index::Component < SolidusAdmin::Taxes::Compo
   end
 
   def batch_actions
+    return [] unless can?(:destroy, model_class)
+
     [
       {
         label: t(".batch_actions.delete"),
