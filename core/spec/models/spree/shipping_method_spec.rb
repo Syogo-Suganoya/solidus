@@ -29,7 +29,8 @@ RSpec.describe Spree::ShippingMethod, type: :model do
 
     context "shipping category" do
       it "validates presence of at least one" do
-        expect(subject.errors[:base].size).to eq(1)
+        expect(subject.errors).to be_of_kind(:base, :shipping_category_required)
+        expect(subject.errors[:base]).to eq(["You need to select at least one shipping category"])
       end
 
       context "one associated" do
