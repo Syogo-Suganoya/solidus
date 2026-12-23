@@ -137,6 +137,58 @@ describe "Order", :js, type: :feature do
       expect(Spree::Order.last.line_items.count).to eq(0)
       expect(page).to be_axe_clean
     end
+
+    it "searches products by the exact text typed" do
+      create(:product, name: "A&B Shirt")
+      create(:product, name: "A Plain")
+      create(:product, name: "1+1 Pack")
+      create(:product, name: "1 1 Pack")
+      create(:order, number: "R123456789", state: "cart")
+
+      visit "/admin/orders/R123456789"
+
+      search_field.set "A&B"
+      expect(page).to have_css(search_result_selector, text: "A&B Shirt")
+      expect(page).not_to have_css(search_result_selector, text: "A Plain")
+
+      search_field.set "1+1"
+      expect(page).to have_css(search_result_selector, text: "1+1 Pack")
+      expect(page).not_to have_css(search_result_selector, text: "1 1 Pack")
+    end
+
+    it "ignores search results that arrive after a newer search" do
+      create(:product, name: "Shirt")
+      create(:product, name: "Shoes")
+      create(:order, number: "R123456789", state: "cart")
+
+      visit "/admin/orders/R123456789"
+
+      # Hold the response to the "sh" search until the "shirt" one is shown
+      page.execute_script(<<~JS)
+        const originalFetch = window.fetch
+        window.fetch = async (url, ...args) => {
+          const response = await originalFetch(url, ...args)
+          if (!String(url).endsWith("=sh")) return response
+
+          document.body.dataset.slowSearch = "started"
+          await new Promise((resolve) => window.releaseSlowSearch = resolve)
+          setTimeout(() => document.body.dataset.slowSearch = "done")
+          return response
+        }
+      JS
+
+      search_field.set "sh"
+      expect(page).to have_css("body[data-slow-search='started']")
+
+      search_field.send_keys "irt"
+      expect(page).to have_css(search_result_selector, text: "Shirt")
+
+      page.execute_script("window.releaseSlowSearch()")
+      expect(page).to have_css("body[data-slow-search='done']")
+
+      expect(page).to have_css(search_result_selector, text: "Shirt")
+      expect(page).not_to have_css(search_result_selector, text: "Shoes")
+    end
   end
 
   describe "payments panel" do
@@ -200,6 +252,14 @@ describe "Order", :js, type: :feature do
   end
 
   private
+
+  def search_field
+    find("[data-#{SolidusAdmin::UI::Forms::Search::Component.stimulus_id}-target='searchField']")
+  end
+
+  def search_result_selector
+    "[data-#{SolidusAdmin::UI::Forms::Search::Component.stimulus_id}-target='result']"
+  end
 
   def open_customer_menu
     find("summary[title='More']").click
